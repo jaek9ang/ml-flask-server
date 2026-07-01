@@ -12,3 +12,9 @@ outputs/
 train.csv
 test.csv
 *.zip
+*.pyc
+_verify_*.py
+_bike_test_result.html
+_bank_test_result.html
+model_training/data/
+model_training/outputs/
