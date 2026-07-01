@@ -1,0 +1,651 @@
+{% extends "base.html" %}
+
+{% block title %}
+고객 반응 예측 | ML Lab
+{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div>
+    <p class="eyebrow">
+      BANK MARKETING
+    </p>
+
+    <h1>
+      고객의 반응을<br>
+      미리 살펴보세요.
+    </h1>
+
+    <p class="hero-description">
+      한 명을 직접 예측하거나 Excel 전체 결과를
+      LLM 분석 보고서로 정리할 수 있습니다.
+    </p>
+  </div>
+
+  <div class="status-stack">
+    <div
+      class="model-chip
+      {% if not bank_model_ready %}
+      error
+      {% endif %}"
+    >
+      <span></span>
+
+      {% if bank_model_ready %}
+        예측 모델 연결됨
+      {% else %}
+        예측 모델 확인 필요
+      {% endif %}
+    </div>
+
+    <div
+      class="model-chip
+      {% if not llm_ready %}
+      muted
+      {% endif %}"
+    >
+      <span></span>
+
+      {% if llm_ready %}
+        AI 보고서 연결됨
+      {% else %}
+        기본 보고서 모드
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="surface-card bank-card">
+  <div
+    class="pill-tabs"
+    role="tablist"
+  >
+    <button
+      class="tab-button
+      {{
+        'active'
+        if active_tab == 'single'
+        else ''
+      }}"
+      type="button"
+      data-tab-target="single-panel"
+    >
+      직접 입력
+    </button>
+
+    <button
+      class="tab-button
+      {{
+        'active'
+        if active_tab == 'batch'
+        else ''
+      }}"
+      type="button"
+      data-tab-target="batch-panel"
+    >
+      Excel + AI 보고서
+    </button>
+  </div>
+
+  <section
+    id="single-panel"
+    class="tab-panel
+    {{
+      'active'
+      if active_tab == 'single'
+      else ''
+    }}"
+  >
+    <div class="card-heading">
+      <span class="step-number">
+        1
+      </span>
+
+      <div>
+        <h2>
+          고객 정보 입력
+        </h2>
+
+        <p>
+          10개 항목으로 정기예금 가입 가능성을 계산합니다.
+        </p>
+      </div>
+    </div>
+
+    <form
+      method="post"
+      class="form-stack"
+    >
+      <input
+        type="hidden"
+        name="mode"
+        value="single"
+      >
+
+      <div class="field-grid three-columns">
+        <label class="field">
+          <span>
+            나이
+          </span>
+
+          <input
+            name="age"
+            type="number"
+            min="18"
+            max="100"
+            value="{{ single_values.age }}"
+            required
+          >
+        </label>
+
+        <label class="field">
+          <span>
+            직업
+          </span>
+
+          <select
+            name="job"
+            required
+          >
+            {% for option in select_options.job %}
+              <option
+                value="{{ option }}"
+                {{
+                  'selected'
+                  if single_values.job == option
+                  else ''
+                }}
+              >
+                {{ option }}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label class="field">
+          <span>
+            혼인 상태
+          </span>
+
+          <select
+            name="marital"
+            required
+          >
+            {% for option in select_options.marital %}
+              <option
+                value="{{ option }}"
+                {{
+                  'selected'
+                  if single_values.marital == option
+                  else ''
+                }}
+              >
+                {{ option }}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label class="field">
+          <span>
+            교육 수준
+          </span>
+
+          <select
+            name="education"
+            required
+          >
+            {% for option in select_options.education %}
+              <option
+                value="{{ option }}"
+                {{
+                  'selected'
+                  if single_values.education == option
+                  else ''
+                }}
+              >
+                {{ option }}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label class="field">
+          <span>
+            계좌 잔액
+          </span>
+
+          <input
+            name="balance"
+            type="number"
+            step="0.01"
+            value="{{ single_values.balance }}"
+            required
+          >
+        </label>
+
+        <label class="field">
+          <span>
+            주택대출
+          </span>
+
+          <select
+            name="housing"
+            required
+          >
+            {% for option in select_options.housing %}
+              <option
+                value="{{ option }}"
+                {{
+                  'selected'
+                  if single_values.housing == option
+                  else ''
+                }}
+              >
+                {{
+                  '있음'
+                  if option == 'yes'
+                  else '없음'
+                }}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label class="field">
+          <span>
+            개인대출
+          </span>
+
+          <select
+            name="loan"
+            required
+          >
+            {% for option in select_options.loan %}
+              <option
+                value="{{ option }}"
+                {{
+                  'selected'
+                  if single_values.loan == option
+                  else ''
+                }}
+              >
+                {{
+                  '있음'
+                  if option == 'yes'
+                  else '없음'
+                }}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label class="field">
+          <span>
+            통화 시간
+          </span>
+
+          <div class="input-unit">
+            <input
+              name="duration"
+              type="number"
+              min="0"
+              max="86400"
+              value="{{ single_values.duration }}"
+              required
+            >
+            <b>초</b>
+          </div>
+        </label>
+
+        <label class="field">
+          <span>
+            캠페인 연락 횟수
+          </span>
+
+          <input
+            name="campaign"
+            type="number"
+            min="1"
+            max="1000"
+            value="{{ single_values.campaign }}"
+            required
+          >
+        </label>
+
+        <label class="field">
+          <span>
+            이전 캠페인 결과
+          </span>
+
+          <select
+            name="poutcome"
+            required
+          >
+            {% for option in select_options.poutcome %}
+              <option
+                value="{{ option }}"
+                {{
+                  'selected'
+                  if single_values.poutcome == option
+                  else ''
+                }}
+              >
+                {{ option }}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <button
+        class="kakao-button"
+        type="submit"
+        {% if not bank_model_ready %}
+        disabled
+        {% endif %}
+      >
+        가입 가능성 예측
+      </button>
+    </form>
+
+    {% if error and active_tab == 'single' %}
+      <div class="message error-message">
+        {{ error }}
+      </div>
+    {% endif %}
+
+    {% if single_result %}
+      <div class="single-result-bubble">
+        <div>
+          <span>
+            예측 결과
+          </span>
+
+          <strong>
+            {{ single_result.label }}
+          </strong>
+
+          <p>
+            판정 기준은
+            {{ single_result.threshold }}%입니다.
+          </p>
+        </div>
+
+        <div class="probability-card">
+          <span>
+            가입 확률
+          </span>
+
+          <strong>
+            {{ single_result.probability }}%
+          </strong>
+
+          <div class="progress-track">
+            <div
+              class="progress-value"
+              style="
+                width:
+                {{ single_result.probability }}%;
+              "
+            ></div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="notice-box">
+      <strong>
+        알아두세요
+      </strong>
+
+      <span>
+        통화 시간(duration)은 상담 종료 후 확정되는 값이라
+        사전 대상 선정에 사용하면 데이터 누수가 발생합니다.
+      </span>
+    </div>
+  </section>
+
+  <section
+    id="batch-panel"
+    class="tab-panel
+    {{
+      'active'
+      if active_tab == 'batch'
+      else ''
+    }}"
+  >
+    <div class="section-title-row">
+      <div class="card-heading">
+        <span class="step-number">
+          1
+        </span>
+
+        <div>
+          <h2>
+            Excel 일괄 예측
+          </h2>
+
+          <p>
+            모든 행을 예측한 뒤 결과 전체를 문자열로
+            만들어 LLM에 전달합니다.
+          </p>
+        </div>
+      </div>
+
+      {% if bank_sample_ready %}
+        <a
+          class="sub-button"
+          href="{{
+            url_for('download_bank_sample')
+          }}"
+        >
+          샘플 Excel 받기
+        </a>
+      {% endif %}
+    </div>
+
+    <form
+      method="post"
+      enctype="multipart/form-data"
+      class="form-stack batch-form"
+    >
+      <input
+        type="hidden"
+        name="mode"
+        value="batch"
+      >
+
+      <label class="upload-bubble">
+        <span class="upload-icon">
+          ↑
+        </span>
+
+        <strong>
+          Excel 파일을 선택하세요
+        </strong>
+
+        <span>
+          .xlsx · 최대 3MB · 최대 1,000행
+        </span>
+
+        <input
+          name="excel_file"
+          type="file"
+          accept=".xlsx"
+          required
+        >
+      </label>
+
+      <button
+        class="kakao-button"
+        type="submit"
+        data-batch-submit
+        {% if not bank_model_ready %}
+        disabled
+        {% endif %}
+      >
+        예측하고 AI 보고서 만들기
+      </button>
+    </form>
+
+    {% if error and active_tab == 'batch' %}
+      <div class="message error-message">
+        {{ error }}
+      </div>
+    {% endif %}
+
+    {% if llm_notice %}
+      <div class="message info-message">
+        {{ llm_notice }}
+      </div>
+    {% endif %}
+
+    {% if report %}
+      <div class="report-grid">
+        <article class="count-bubble">
+          <span>
+            분석 완료
+          </span>
+
+          <strong>
+            {{ analyzed_count }}
+          </strong>
+
+          <small>
+            명
+          </small>
+        </article>
+
+        <article class="ai-report-bubble">
+          <div class="report-heading">
+            <div>
+              <span
+                class="report-source
+                {{
+                  'ai'
+                  if report_source == 'ai'
+                  else ''
+                }}"
+              >
+                {% if report_source == 'ai' %}
+                  AI 분석 · {{ openai_model }}
+                {% else %}
+                  기본 통계 보고서
+                {% endif %}
+              </span>
+
+              <h3>
+                고객 반응 분석 보고서
+              </h3>
+            </div>
+
+            {% if download_data %}
+              <a
+                class="sub-button"
+                href="{{ download_data }}"
+                download="bank_prediction_result.xlsx"
+              >
+                결과 Excel 받기
+              </a>
+            {% endif %}
+          </div>
+
+          <pre>{{ report }}</pre>
+        </article>
+      </div>
+    {% endif %}
+  </section>
+</section>
+
+{% if preview_rows %}
+<section class="surface-card table-card">
+  <div class="card-heading">
+    <span class="step-number">
+      2
+    </span>
+
+    <div>
+      <h2>
+        예측 결과 미리보기
+      </h2>
+
+      <p>
+        화면에는 최대 100행을 표시합니다.
+      </p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          {% for column in preview_columns %}
+            <th>
+              {{ column }}
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for row in preview_rows %}
+          <tr>
+            {% for column in preview_columns %}
+              <td>
+                {{ row[column] }}
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const tabButtons =
+    document.querySelectorAll("[data-tab-target]");
+
+  const tabPanels =
+    document.querySelectorAll(".tab-panel");
+
+  tabButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const targetId =
+        button.dataset.tabTarget;
+
+      tabButtons.forEach((item) => {
+        item.classList.remove("active");
+      });
+
+      tabPanels.forEach((panel) => {
+        panel.classList.remove("active");
+      });
+
+      button.classList.add("active");
+
+      document
+        .getElementById(targetId)
+        .classList.add("active");
+    });
+  });
+
+  const batchForm =
+    document.querySelector(".batch-form");
+
+  const batchButton =
+    document.querySelector("[data-batch-submit]");
+
+  if (batchForm && batchButton) {
+    batchForm.addEventListener("submit", () => {
+      batchButton.disabled = true;
+      batchButton.textContent =
+        "예측 결과와 AI 보고서를 만드는 중...";
+    });
+  }
+</script>
+{% endblock %}

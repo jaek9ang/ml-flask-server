@@ -1,0 +1,12 @@
+.venv
+.git
+.github
+__pycache__
+model_training
+_backup_*
+train.csv
+test.csv
+*.zip
+outputs
+_verify_*.py
+upgrade_*.ps1

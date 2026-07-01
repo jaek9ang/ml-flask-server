@@ -1,0 +1,31 @@
+{
+  "model_name": "bank_marketing_random_forest",
+  "dataset_id": 222,
+  "row_count": 45211,
+  "train_count": 36168,
+  "test_count": 9043,
+  "accuracy": 0.8256,
+  "roc_auc": 0.8946,
+  "confusion_matrix": [
+    [
+      6589,
+      1396
+    ],
+    [
+      181,
+      877
+    ]
+  ],
+  "feature_columns": [
+    "age",
+    "job",
+    "marital",
+    "education",
+    "balance",
+    "housing",
+    "loan",
+    "duration",
+    "campaign",
+    "poutcome"
+  ]
+}

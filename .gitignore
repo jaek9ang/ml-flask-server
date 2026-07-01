@@ -1,0 +1,14 @@
+.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vercel/
+_backup_*/
+outputs/
+*.log
+train.csv
+test.csv
+*.zip

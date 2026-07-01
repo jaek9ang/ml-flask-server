@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  >
+  <title>
+    {% block title %}
+    ML Lab
+    {% endblock %}
+  </title>
+  <link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}"
+  >
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a
+        class="brand"
+        href="{{ url_for('index') }}"
+      >
+        <span
+          class="brand-bubble"
+          aria-hidden="true"
+        >
+          ML
+        </span>
+
+        <span class="brand-copy">
+          <strong>ML Lab</strong>
+          <small>Prediction Studio</small>
+        </span>
+      </a>
+
+      <nav
+        class="main-nav"
+        aria-label="주요 메뉴"
+      >
+        <a
+          class="{{
+            'active'
+            if request.endpoint == 'index'
+            else ''
+          }}"
+          href="{{ url_for('index') }}"
+        >
+          자전거 수요
+        </a>
+
+        <a
+          class="{{
+            'active'
+            if request.endpoint == 'bank_predict'
+            else ''
+          }}"
+          href="{{ url_for('bank_predict') }}"
+        >
+          고객 반응
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  {% block scripts %}
+  {% endblock %}
+</body>
+</html>

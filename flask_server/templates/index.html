@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}
+자전거 수요 예측 | ML Lab
+{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div>
+    <p class="eyebrow">
+      BIKE DEMAND
+    </p>
+
+    <h1>
+      오늘은 자전거가<br>
+      몇 대 필요할까요?
+    </h1>
+
+    <p class="hero-description">
+      기온과 습도를 입력하면 학습된
+      Random Forest 모델이 예상 대여수를 계산합니다.
+    </p>
+  </div>
+
+  <div class="model-chip">
+    <span></span>
+    모델 연결됨
+  </div>
+</section>
+
+<section class="bike-grid">
+  <article class="surface-card">
+    <div class="card-heading">
+      <span class="step-number">
+        1
+      </span>
+
+      <div>
+        <h2>
+          날씨 조건 입력
+        </h2>
+
+        <p>
+          예측에 사용할 두 가지 값을 입력하세요.
+        </p>
+      </div>
+    </div>
+
+    <form
+      method="post"
+      class="form-stack"
+    >
+      <div class="field-grid two-columns">
+        <label class="field">
+          <span>
+            기온
+          </span>
+
+          <div class="input-unit">
+            <input
+              name="temp"
+              type="number"
+              step="0.01"
+              min="-50"
+              max="60"
+              value="{{ temp }}"
+              placeholder="24.5"
+              required
+            >
+            <b>℃</b>
+          </div>
+        </label>
+
+        <label class="field">
+          <span>
+            습도
+          </span>
+
+          <div class="input-unit">
+            <input
+              name="humidity"
+              type="number"
+              step="0.01"
+              min="0"
+              max="100"
+              value="{{ humidity }}"
+              placeholder="65"
+              required
+            >
+            <b>%</b>
+          </div>
+        </label>
+      </div>
+
+      <button
+        class="kakao-button"
+        type="submit"
+      >
+        예측하기
+      </button>
+    </form>
+
+    {% if error %}
+      <div class="message error-message">
+        {{ error }}
+      </div>
+    {% endif %}
+  </article>
+
+  <aside class="result-bubble">
+    <div class="card-heading compact">
+      <span class="step-number dark">
+        2
+      </span>
+
+      <div>
+        <h2>
+          예측 결과
+        </h2>
+
+        <p>
+          입력 조건에 따른 예상 수요입니다.
+        </p>
+      </div>
+    </div>
+
+    {% if prediction is not none %}
+      <div class="bike-result">
+        <span>
+          예상 자전거 대여수
+        </span>
+
+        <div>
+          <strong class="bike-result-value">
+            {{ prediction }}
+          </strong>
+          <b>대</b>
+        </div>
+      </div>
+    {% else %}
+      <div class="empty-result">
+        <span class="empty-face">
+          ·ᴗ·
+        </span>
+
+        <strong>
+          아직 결과가 없어요
+        </strong>
+
+        <p>
+          왼쪽에 날씨 값을 입력하고 예측해 보세요.
+        </p>
+      </div>
+    {% endif %}
+  </aside>
+</section>
+{% endblock %}
